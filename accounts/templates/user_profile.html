@@ -1,0 +1,917 @@
+{% extends "user_sidebar.html" %}
+{% block content %}
+
+<style>
+    .profile-section {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 24px;
+    }
+    .profile-header {
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 12px 0;
+        border-bottom: 1px solid #f5f5f5;
+    }
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        font-weight: 600;
+        color: #555;
+        min-width: 150px;
+        padding-top: 8px;
+    }
+    .info-value {
+        color: #333;
+        flex: 1;
+        padding-top: 8px;
+    }
+    .info-value.empty {
+        color: #999;
+        font-style: italic;
+    }
+    /* Edit mode styles */
+    .edit-mode .info-value {
+        display: none !important;
+    }
+    .edit-mode .form-control {
+        display: block !important;
+    }
+    /* Hide form controls in profile sections by default (for edit mode) */
+    #basicInfoSection .form-control,
+    #addressInfoSection .form-control {
+        display: none;
+        flex: 1;
+    }
+    /* Password form controls should always be visible when password-fields is active */
+    .password-fields .form-control {
+        display: block !important;
+    }
+    .form-actions {
+        display: none !important;
+    }
+    .edit-mode .form-actions {
+        display: flex !important;
+    }
+    .edit-mode #editBasicInfoBtn,
+    .edit-mode #editAddressInfoBtn {
+        display: none !important;
+    }
+    #editBasicInfoBtn,
+    #editAddressInfoBtn {
+        display: block;
+    }
+    /* Password section styles */
+    .password-fields {
+        display: none !important;
+    }
+    .password-fields.active {
+        display: block !important;
+    }
+    .password-actions {
+        display: none !important;
+    }
+    .password-fields.active ~ .password-actions {
+        display: flex !important;
+    }
+    #changePasswordBtn {
+        display: block;
+    }
+    .password-fields.active ~ .password-actions ~ #changePasswordBtn,
+    .password-fields.active ~ #changePasswordBtn {
+        display: none !important;
+    }
+    .password-rules-box {
+        display: none;
+        background: #eef5ff;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-top: 8px;
+        font-size: 14px;
+        border-left: 4px solid #0d6efd;
+    }
+    .rule-item {
+        margin: 4px 0;
+    }
+    .rule-item.valid {
+        color: #198754;
+        font-weight: 600;
+    }
+    .rule-item.invalid {
+        color: #dc3545;
+    }
+    .info-icon {
+        background-color: #007bff;
+        color: white;
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 14px;
+        transition: 0.2s ease-in-out;
+        user-select: none;
+        margin-left: 8px;
+    }
+    .info-icon:hover {
+        background-color: #0056b3;
+    }
+    /* Password match validation styles */
+    #password-match-error {
+        display: none !important;
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    #password-match-error.show {
+        display: block !important;
+    }
+    #password-match-success {
+        display: none !important;
+        color: #198754;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    #password-match-success.show {
+        display: block !important;
+    }
+    /* Password toggle styles */
+    .password-toggle-wrapper {
+        width: 100%;
+    }
+    .password-toggle-wrapper .form-control {
+        padding-right: 45px !important;
+    }
+    .password-toggle-icon {
+        background: white;
+        border: none;
+        outline: none;
+        color: #6c757d;
+        cursor: pointer;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        line-height: 1;
+        transition: color 0.2s ease;
+    }
+    .password-toggle-icon:hover {
+        color: #495057;
+    }
+    .password-toggle-icon:focus {
+        outline: none;
+        color: #495057;
+    }
+    .password-toggle-icon i {
+        font-size: 18px;
+        line-height: 1;
+        display: block;
+    }
+</style>
+
+<div class="container-fluid p-4">
+    <h2 class="fw-bold mb-4">Profile</h2>
+
+    {% if basic_info_success %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Success!</strong> Your basic information has been updated successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    {% if address_info_success %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Success!</strong> Your address information has been updated successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    {% if password_success %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Success!</strong> Your password has been changed successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <div class="profile-section">
+        <div class="profile-header">
+            <h4 class="fw-bold mb-0">Username and Basic Information</h4>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Username:</span>
+            <span class="info-value">{{ user.username }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Role:</span>
+            <span class="info-value">{{ user.get_role_display }}</span>
+        </div>
+    </div>
+
+    <div class="profile-section" id="basicInfoSection">
+        <div class="profile-header d-flex justify-content-between align-items-center">
+            <h4 class="fw-bold mb-0">Basic Information</h4>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="editBasicInfoBtn">
+                <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle;">edit</span>
+                Edit
+            </button>
+        </div>
+
+        <form method="POST" id="basicInfoForm">
+            {% csrf_token %}
+            <input type="hidden" name="update_basic_info" value="1">
+
+            <div class="info-row">
+                <span class="info-label">First Name:</span>
+                <span class="info-value">{{ user.first_name|default:"—" }}</span>
+                {{ basic_info_form.first_name }}
+                {% if basic_info_form.first_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in basic_info_form.first_name.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Last Name:</span>
+                <span class="info-value">{{ user.last_name|default:"—" }}</span>
+                {{ basic_info_form.last_name }}
+                {% if basic_info_form.last_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in basic_info_form.last_name.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Email:</span>
+                <span class="info-value">{{ user.email }}</span>
+                <input type="email" name="email" value="{{ user.email }}" class="form-control" readonly disabled style="display: none;">
+                {% if basic_info_form.email.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in basic_info_form.email.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Phone Number:</span>
+                <span class="info-value">{{ user.phone }}</span>
+                {{ basic_info_form.phone }}
+                {% if basic_info_form.phone.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in basic_info_form.phone.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex gap-2 mt-3 form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn btn-secondary" id="cancelBasicInfoBtn">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="profile-section" id="addressInfoSection">
+        <div class="profile-header d-flex justify-content-between align-items-center">
+            <h4 class="fw-bold mb-0">Address Information</h4>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="editAddressInfoBtn">
+                <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle;">edit</span>
+                Edit
+            </button>
+        </div>
+
+        <form method="POST" id="addressInfoForm">
+            {% csrf_token %}
+            <input type="hidden" name="update_address_info" value="1">
+
+            <div class="info-row">
+                <span class="info-label">Address:</span>
+                <span class="info-value {% if not user.address %}empty{% endif %}">{{ user.address|default:"Not provided" }}</span>
+                {{ address_info_form.address }}
+                {% if address_info_form.address.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in address_info_form.address.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">City:</span>
+                <span class="info-value {% if not user.city %}empty{% endif %}">{{ user.city|default:"Not provided" }}</span>
+                {{ address_info_form.city }}
+                {% if address_info_form.city.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in address_info_form.city.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">State:</span>
+                <span class="info-value {% if not user.state %}empty{% endif %}">{{ user.state|default:"Not provided" }}</span>
+                {{ address_info_form.state }}
+                {% if address_info_form.state.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in address_info_form.state.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Pincode:</span>
+                <span class="info-value {% if not user.pincode %}empty{% endif %}">{{ user.pincode|default:"Not provided" }}</span>
+                {{ address_info_form.pincode }}
+                {% if address_info_form.pincode.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in address_info_form.pincode.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex gap-2 mt-3 form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn btn-secondary" id="cancelAddressInfoBtn">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="profile-section">
+        <div class="profile-header">
+            <h4 class="fw-bold mb-0">Change Password</h4>
+        </div>
+
+        <form method="POST" id="passwordForm">
+            {% csrf_token %}
+            <input type="hidden" name="change_password" value="1">
+
+            <div class="password-fields">
+                <div class="mb-3">
+                    <label class="form-label">Current Password</label>
+                    <div class="password-toggle-wrapper">
+                      <div class="position-relative">
+                        {{ password_form.old_password }}
+                        <button type="button"
+                                class="btn bg-transparent border-0 position-absolute top-50 end-0 translate-middle-y me-2 password-toggle-icon"
+                                aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+                    {% if password_form.old_password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in password_form.old_password.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3 position-relative">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="form-label mb-1">New Password</label>
+                        <span class="info-icon" id="password-info-btn" title="Show password requirements">i</span>
+                    </div>
+                    <div class="password-toggle-wrapper">
+                      <div class="position-relative">
+                        {{ password_form.new_password1 }}
+                        <button type="button"
+                                class="btn bg-transparent border-0 position-absolute top-50 end-0 translate-middle-y me-2 password-toggle-icon"
+                                aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+                    {% if password_form.new_password1.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in password_form.new_password1.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div id="password-rules-box" class="password-rules-box">
+                        <div class="fw-semibold mb-1">Password requirements:</div>
+                        <ul class="list-unstyled mb-1">
+                            <li id="rule-length" class="rule-item invalid">✖ Minimum 8 characters</li>
+                            <li id="rule-upper" class="rule-item invalid">✖ At least one uppercase letter</li>
+                            <li id="rule-lower" class="rule-item invalid">✖ At least one lowercase letter</li>
+                            <li id="rule-number" class="rule-item invalid">✖ At least one number</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirm New Password</label>
+                    <div class="password-toggle-wrapper">
+                      <div class="position-relative">
+                        {{ password_form.new_password2 }}
+                        <button type="button"
+                                class="btn bg-transparent border-0 position-absolute top-50 end-0 translate-middle-y me-2 password-toggle-icon"
+                                aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="invalid-feedback" id="password-match-error" style="display: none !important;">
+                        Passwords do not match.
+                    </div>
+                    <div class="valid-feedback" id="password-match-success" style="display: none !important;">
+                        ✓ Passwords match
+                    </div>
+                    {% if password_form.new_password2.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in password_form.new_password2.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if password_form.non_field_errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in password_form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 password-actions">
+                <button type="submit" class="btn btn-primary">Update Password</button>
+                <button type="button" class="btn btn-secondary" id="cancelPasswordBtn">Cancel</button>
+            </div>
+
+            <button type="button" class="btn btn-outline-primary" id="changePasswordBtn">Change Password</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Store original values for cancel functionality
+    let basicInfoOriginalValues = {};
+    let addressInfoOriginalValues = {};
+
+    // Basic Info Edit Toggle
+    const editBasicInfoBtn = document.getElementById('editBasicInfoBtn');
+    const cancelBasicInfoBtn = document.getElementById('cancelBasicInfoBtn');
+    const basicInfoForm = document.getElementById('basicInfoForm');
+    const basicInfoSection = document.getElementById('basicInfoSection');
+    const basicInfoFormActions = basicInfoForm ? basicInfoForm.querySelector('.form-actions') : null;
+    
+    // Address Info Edit Toggle
+    const editAddressInfoBtn = document.getElementById('editAddressInfoBtn');
+    const cancelAddressInfoBtn = document.getElementById('cancelAddressInfoBtn');
+    const addressInfoForm = document.getElementById('addressInfoForm');
+    const addressInfoSection = document.getElementById('addressInfoSection');
+    const addressInfoFormActions = addressInfoForm ? addressInfoForm.querySelector('.form-actions') : null;
+    
+    // Ensure form actions are hidden on page load
+    if (basicInfoFormActions) {
+        basicInfoFormActions.style.display = 'none';
+    }
+    if (addressInfoFormActions) {
+        addressInfoFormActions.style.display = 'none';
+    }
+
+    function enterBasicInfoEditMode() {
+        if (!basicInfoSection || !basicInfoForm) return;
+        basicInfoSection.classList.add('edit-mode');
+        
+        // Store original values
+        basicInfoForm.querySelectorAll('.form-control').forEach(el => {
+            if (el.name && el.name !== 'email') {
+                const valueEl = el.closest('.info-row').querySelector('.info-value');
+                const originalValue = valueEl ? valueEl.textContent.trim() : '';
+                basicInfoOriginalValues[el.name] = originalValue === '—' || originalValue === 'Not provided' ? '' : originalValue;
+                
+                // Show form control and set value
+                el.style.display = 'block';
+                if (el.value === '' && basicInfoOriginalValues[el.name] !== '') {
+                    el.value = basicInfoOriginalValues[el.name];
+                }
+            }
+        });
+        
+        // Ensure form actions are visible in edit mode
+        if (basicInfoFormActions) {
+            basicInfoFormActions.style.display = 'flex';
+        }
+    }
+
+    function exitBasicInfoEditMode() {
+        if (!basicInfoSection || !basicInfoForm) return;
+        basicInfoSection.classList.remove('edit-mode');
+        
+        // Restore original values
+        basicInfoForm.querySelectorAll('.form-control').forEach(el => {
+            if (el.name && el.name !== 'email') {
+                el.style.display = 'none';
+                if (basicInfoOriginalValues.hasOwnProperty(el.name)) {
+                    el.value = basicInfoOriginalValues[el.name] || '';
+                }
+            }
+        });
+        
+        // Hide form actions
+        if (basicInfoFormActions) {
+            basicInfoFormActions.style.display = 'none';
+        }
+        
+        // Clear error messages
+        basicInfoForm.querySelectorAll('.invalid-feedback').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // Clear stored values
+        basicInfoOriginalValues = {};
+    }
+
+    function enterAddressInfoEditMode() {
+        if (!addressInfoSection || !addressInfoForm) return;
+        addressInfoSection.classList.add('edit-mode');
+        
+        // Store original values
+        addressInfoForm.querySelectorAll('.form-control').forEach(el => {
+            if (el.name) {
+                const valueEl = el.closest('.info-row').querySelector('.info-value');
+                const originalValue = valueEl ? valueEl.textContent.trim() : '';
+                addressInfoOriginalValues[el.name] = originalValue === '—' || originalValue === 'Not provided' ? '' : originalValue;
+                
+                // Show form control and set value
+                el.style.display = 'block';
+                if (el.value === '' && addressInfoOriginalValues[el.name] !== '') {
+                    el.value = addressInfoOriginalValues[el.name];
+                }
+            }
+        });
+        
+        // Ensure form actions are visible in edit mode
+        if (addressInfoFormActions) {
+            addressInfoFormActions.style.display = 'flex';
+        }
+    }
+
+    function exitAddressInfoEditMode() {
+        if (!addressInfoSection || !addressInfoForm) return;
+        addressInfoSection.classList.remove('edit-mode');
+        
+        // Restore original values
+        addressInfoForm.querySelectorAll('.form-control').forEach(el => {
+            if (el.name) {
+                el.style.display = 'none';
+                if (addressInfoOriginalValues.hasOwnProperty(el.name)) {
+                    el.value = addressInfoOriginalValues[el.name] || '';
+                }
+            }
+        });
+        
+        // Hide form actions
+        if (addressInfoFormActions) {
+            addressInfoFormActions.style.display = 'none';
+        }
+        
+        // Clear error messages
+        addressInfoForm.querySelectorAll('.invalid-feedback').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // Clear stored values
+        addressInfoOriginalValues = {};
+    }
+
+    if (editBasicInfoBtn) {
+        editBasicInfoBtn.addEventListener('click', enterBasicInfoEditMode);
+    }
+
+    if (cancelBasicInfoBtn) {
+        cancelBasicInfoBtn.addEventListener('click', exitBasicInfoEditMode);
+    }
+
+    if (editAddressInfoBtn) {
+        editAddressInfoBtn.addEventListener('click', enterAddressInfoEditMode);
+    }
+
+    if (cancelAddressInfoBtn) {
+        cancelAddressInfoBtn.addEventListener('click', exitAddressInfoEditMode);
+    }
+
+    // Password Change Toggle
+    const changePasswordBtn = document.getElementById('changePasswordBtn');
+    const cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
+    const passwordFields = document.querySelector('.password-fields');
+    const passwordActions = document.querySelector('.password-actions');
+    const passwordForm = document.getElementById('passwordForm');
+
+    function showPasswordFields() {
+        if (passwordFields) {
+            passwordFields.classList.add('active');
+            // Explicitly set display to ensure it shows
+            passwordFields.style.display = 'block';
+        }
+        // Show password action buttons
+        if (passwordActions) {
+            passwordActions.style.display = 'flex';
+        }
+        // Hide "Change Password" button
+        if (changePasswordBtn) {
+            changePasswordBtn.style.display = 'none';
+        }
+    }
+
+    function hidePasswordFields() {
+        if (passwordFields) {
+            passwordFields.classList.remove('active');
+            // Explicitly hide the password fields
+            passwordFields.style.display = 'none';
+        }
+        // Hide password action buttons
+        if (passwordActions) {
+            passwordActions.style.display = 'none';
+        }
+        // Show "Change Password" button
+        if (changePasswordBtn) {
+            changePasswordBtn.style.display = 'block';
+        }
+        // Clear password fields
+        if (passwordForm) {
+            passwordForm.querySelectorAll('input[type="password"]').forEach(el => {
+                el.value = '';
+                el.classList.remove('is-valid', 'is-invalid');
+            });
+            // Clear error messages
+            passwordForm.querySelectorAll('.invalid-feedback').forEach(el => {
+                el.style.display = 'none';
+            });
+            // Clear password match validation messages
+            if (passwordMatchError) {
+                passwordMatchError.classList.remove('show');
+            }
+            if (passwordMatchSuccess) {
+                passwordMatchSuccess.classList.remove('show');
+            }
+        }
+        // Hide password rules box
+        const pwRulesBox = document.getElementById('password-rules-box');
+        if (pwRulesBox) {
+            pwRulesBox.style.display = 'none';
+        }
+        rulesBoxVisible = false;
+    }
+
+    // Reusable password toggle function
+    function initPasswordToggle(passwordInputId, toggleButton) {
+        const passwordInput = document.getElementById(passwordInputId);
+        if (!passwordInput || !toggleButton) return;
+        
+        const eyeIcon = toggleButton.querySelector('i');
+        
+        toggleButton.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.className = 'bi bi-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.className = 'bi bi-eye';
+            }
+        });
+        
+        // Keyboard accessibility
+        toggleButton.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleButton.click();
+            }
+        });
+    }
+
+    // Initialize password toggles
+    function initAllPasswordToggles() {
+        const oldPasswordInput = document.getElementById('id_old_password');
+        const newPassword1Input = document.getElementById('id_new_password1');
+        const newPassword2Input = document.getElementById('id_new_password2');
+        
+        if (oldPasswordInput) {
+            const toggle = oldPasswordInput.closest('.password-toggle-wrapper')?.querySelector('.password-toggle-icon');
+            if (toggle) initPasswordToggle('id_old_password', toggle);
+        }
+        if (newPassword1Input) {
+            const toggle = newPassword1Input.closest('.password-toggle-wrapper')?.querySelector('.password-toggle-icon');
+            if (toggle) initPasswordToggle('id_new_password1', toggle);
+        }
+        if (newPassword2Input) {
+            const toggle = newPassword2Input.closest('.password-toggle-wrapper')?.querySelector('.password-toggle-icon');
+            if (toggle) initPasswordToggle('id_new_password2', toggle);
+        }
+    }
+
+    // Initialize: ensure buttons and fields are in correct state on page load
+    if (passwordFields) {
+        passwordFields.style.display = 'none';
+    }
+    if (passwordActions) {
+        passwordActions.style.display = 'none';
+    }
+    if (changePasswordBtn) {
+        changePasswordBtn.style.display = 'block';
+    }
+
+    if (changePasswordBtn) {
+        changePasswordBtn.addEventListener('click', function() {
+            showPasswordFields();
+            // Initialize password toggles when password fields are shown
+            setTimeout(initAllPasswordToggles, 100);
+        });
+    }
+    
+    // Initialize password toggles on page load (in case fields are already visible)
+    initAllPasswordToggles();
+    
+    // Ensure Django form fields get proper padding
+    document.querySelectorAll('.password-toggle-wrapper .form-control').forEach(function(input) {
+        if (!input.classList.contains('pe-5')) {
+            input.classList.add('pe-5');
+        }
+    });
+
+    if (cancelPasswordBtn) {
+        cancelPasswordBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            hidePasswordFields();
+        });
+    }
+
+    // Password Rules Toggle
+    const passwordInfoBtn = document.getElementById('password-info-btn');
+    const pwRulesBox = document.getElementById('password-rules-box');
+    const newPasswordInput = document.getElementById('id_new_password1');
+    let rulesBoxVisible = false;
+
+    function togglePasswordRules() {
+        if (!pwRulesBox) return;
+        rulesBoxVisible = !rulesBoxVisible;
+        pwRulesBox.style.display = rulesBoxVisible ? 'block' : 'none';
+        if (rulesBoxVisible && newPasswordInput && newPasswordInput.value) {
+            updateRulesUI(newPasswordInput.value || '');
+        }
+    }
+
+    if (passwordInfoBtn) {
+        passwordInfoBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            togglePasswordRules();
+        });
+    }
+
+    // Password validation
+    const rules = {
+        length: { el: document.getElementById('rule-length'), text: 'Minimum 8 characters' },
+        upper: { el: document.getElementById('rule-upper'), text: 'At least one uppercase letter' },
+        lower: { el: document.getElementById('rule-lower'), text: 'At least one lowercase letter' },
+        number: { el: document.getElementById('rule-number'), text: 'At least one number' },
+    };
+
+    function checkPasswordRules(pw) {
+        return {
+            length: pw.length >= 8,
+            upper: /[A-Z]/.test(pw),
+            lower: /[a-z]/.test(pw),
+            number: /[0-9]/.test(pw)
+        };
+    }
+
+    function updateRulesUI(pw) {
+        const checks = checkPasswordRules(pw);
+        updateRule('length', checks.length);
+        updateRule('upper', checks.upper);
+        updateRule('lower', checks.lower);
+        updateRule('number', checks.number);
+    }
+
+    function updateRule(key, ok) {
+        const r = rules[key];
+        if (!r || !r.el) return;
+        r.el.classList.toggle('valid', ok);
+        r.el.classList.toggle('invalid', !ok);
+        r.el.textContent = (ok ? '✔ ' : '✖ ') + r.text;
+    }
+
+    // Password match validation
+    const confirmPasswordInput = document.getElementById('id_new_password2');
+    const passwordMatchError = document.getElementById('password-match-error');
+    const passwordMatchSuccess = document.getElementById('password-match-success');
+
+    function validatePasswordMatch() {
+        const newPassword = newPasswordInput ? newPasswordInput.value : '';
+        const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
+        
+        // Only validate when BOTH fields have values
+        if (!newPassword || !confirmPassword) {
+            // Hide both messages if either field is empty
+            if (passwordMatchError) {
+                passwordMatchError.classList.remove('show');
+            }
+            if (passwordMatchSuccess) {
+                passwordMatchSuccess.classList.remove('show');
+            }
+            if (confirmPasswordInput) {
+                confirmPasswordInput.classList.remove('is-valid', 'is-invalid');
+            }
+            return;
+        }
+        
+        // Both fields have values, now check if they match
+        if (newPassword === confirmPassword) {
+            // Passwords match - show success, hide error
+            if (passwordMatchError) {
+                passwordMatchError.classList.remove('show');
+            }
+            if (passwordMatchSuccess) {
+                passwordMatchSuccess.classList.add('show');
+            }
+            if (confirmPasswordInput) {
+                confirmPasswordInput.classList.remove('is-invalid');
+                confirmPasswordInput.classList.add('is-valid');
+            }
+        } else {
+            // Passwords don't match - show error, hide success
+            if (passwordMatchError) {
+                passwordMatchError.classList.add('show');
+            }
+            if (passwordMatchSuccess) {
+                passwordMatchSuccess.classList.remove('show');
+            }
+            if (confirmPasswordInput) {
+                confirmPasswordInput.classList.remove('is-valid');
+                confirmPasswordInput.classList.add('is-invalid');
+            }
+        }
+    }
+
+    if (newPasswordInput) {
+        newPasswordInput.addEventListener('input', function() {
+            if (rulesBoxVisible) {
+                updateRulesUI(newPasswordInput.value || '');
+            }
+            // Check password match when new password changes
+            validatePasswordMatch();
+        });
+    }
+
+    if (confirmPasswordInput) {
+        confirmPasswordInput.addEventListener('input', function() {
+            // Check password match when confirm password changes
+            validatePasswordMatch();
+        });
+        
+        confirmPasswordInput.addEventListener('blur', function() {
+            // Validate on blur as well
+            validatePasswordMatch();
+        });
+    }
+
+    // Phone number validation - restrict to digits only
+    const phoneInput = document.getElementById('id_phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 10) {
+                value = value.slice(0, 10);
+            }
+            e.target.value = value;
+        });
+    }
+});
+</script>
+
+{% endblock %}

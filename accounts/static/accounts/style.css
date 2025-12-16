@@ -1,0 +1,109 @@
+/* existing styles (you already had these) */
+.info-icon {
+    background-color: #007bff;
+    color: white;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s ease-in-out;
+    user-select: none;
+}
+
+.info-icon:hover {
+    background-color: #0056b3;
+}
+
+.login-card {
+    background: #ffffff;
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+/* Password dropdown panel (Design B) */
+.password-rules-box {
+    display: none;
+    background: #eef5ff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 5px;
+    font-size: 14px;
+    border-left: 4px solid #0d6efd;
+}
+
+.rule-item {
+    margin: 4px 0;
+}
+
+.rule-item.valid {
+    color: #198754;     /* green */
+    font-weight: 600;
+}
+
+.rule-item.invalid {
+    color: #dc3545;     /* red */
+}
+
+/* Password Toggle Eye Icon Styles */
+.password-toggle-wrapper {
+    width: 100%;
+}
+
+.password-toggle-icon {
+    cursor: pointer;
+    color: #6c757d;
+    background: white;
+    border: none;
+    outline: none;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: color 0.2s ease;
+    line-height: 1;
+}
+
+.password-toggle-icon:hover {
+    color: #495057;
+}
+
+.password-toggle-icon:focus {
+    outline: none;
+    color: #495057;
+}
+
+.password-toggle-icon:active {
+    outline: none;
+}
+
+.password-toggle-icon i {
+    font-size: 18px;
+    line-height: 1;
+    display: block;
+}
+
+.password-toggle-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+/* Ensure password input has padding on the right for the icon */
+.password-toggle-wrapper input[type="password"],
+.password-toggle-wrapper input[type="text"] {
+    padding-right: 45px !important;
+}
+
+/* For Django form fields, add padding if pe-5 class is not present */
+.password-toggle-wrapper .form-control:not(.pe-5) {
+    padding-right: 45px !important;
+}
+

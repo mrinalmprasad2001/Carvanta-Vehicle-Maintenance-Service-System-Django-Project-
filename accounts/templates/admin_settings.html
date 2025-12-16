@@ -1,0 +1,225 @@
+{% extends "admin_sidebar.html" %}
+{% block content %}
+
+<main class="flex-grow-1 p-4">
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <header class="mb-4">
+        <h2 class="fw-bold">Admin Settings</h2>
+    </header>
+
+    <div class="bg-white p-4 rounded shadow-sm mb-4">
+        <h5 class="fw-semibold mb-3">UI Customization</h5>
+        <p class="text-muted mb-4">Manage background images for User and Servicer interfaces.</p>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_images">
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card border">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0 fw-semibold">User Interface Background</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if settings.user_background_image %}
+                            <div class="mb-3">
+                                <label class="form-label">Current Image:</label>
+                                <div class="border rounded p-2 bg-light">
+                                    <img src="{{ settings.user_background_image.url }}" alt="User Background" class="img-fluid" style="max-height: 150px;">
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <label for="user_background_image" class="form-label">Upload New Image</label>
+                                <input type="file" class="form-control" id="user_background_image" name="user_background_image" accept="image/*">
+                                <small class="form-text text-muted">Upload a new background image for User interface. Accepted formats: JPG, PNG, GIF</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0 fw-semibold">Servicer Interface Background</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if settings.servicer_background_image %}
+                            <div class="mb-3">
+                                <label class="form-label">Current Image:</label>
+                                <div class="border rounded p-2 bg-light">
+                                    <img src="{{ settings.servicer_background_image.url }}" alt="Servicer Background" class="img-fluid" style="max-height: 150px;">
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <label for="servicer_background_image" class="form-label">Upload New Image</label>
+                                <input type="file" class="form-control" id="servicer_background_image" name="servicer_background_image" accept="image/*">
+                                <small class="form-text text-muted">Upload a new background image for Servicer interface. Accepted formats: JPG, PNG, GIF</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row g-4 mt-2">
+                <div class="col-12">
+                    <hr class="my-4">
+                    <h6 class="fw-semibold mb-3">Landing Page Images</h6>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0 fw-semibold">Landing Hero Image</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if settings.landing_hero_image %}
+                            <div class="mb-3">
+                                <label class="form-label">Current Image:</label>
+                                <div class="border rounded p-2 bg-light">
+                                    <img src="{{ settings.landing_hero_image.url }}" alt="Landing Hero" class="img-fluid" style="max-height: 150px;">
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="mb-3">
+                                <small class="text-muted">No image set. Will use default static image.</small>
+                            </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <label for="landing_hero_image" class="form-label">Upload New Image</label>
+                                <input type="file" class="form-control" id="landing_hero_image" name="landing_hero_image" accept="image/*">
+                                <small class="form-text text-muted">Main banner image displayed on the landing page. Recommended size: 1920x800px</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0 fw-semibold">Landing Service Image</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if settings.landing_service_image %}
+                            <div class="mb-3">
+                                <label class="form-label">Current Image:</label>
+                                <div class="border rounded p-2 bg-light">
+                                    <img src="{{ settings.landing_service_image.url }}" alt="Landing Service" class="img-fluid" style="max-height: 150px;">
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="mb-3">
+                                <small class="text-muted">No image set. Will use default static image.</small>
+                            </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <label for="landing_service_image" class="form-label">Upload New Image</label>
+                                <input type="file" class="form-control" id="landing_service_image" name="landing_service_image" accept="image/*">
+                                <small class="form-text text-muted">Service image for "Why Choose Us" section. Recommended size: 800x600px</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <h5 class="fw-semibold mb-3">Add Admin Users</h5>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_admin">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="username" name="username" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                    <div class="password-toggle-wrapper">
+                      <div class="position-relative">
+                        <input type="password"
+                               class="form-control pe-5"
+                               id="password"
+                               name="password"
+                               required>
+                        <button type="button"
+                                class="btn bg-transparent border-0 position-absolute top-50 end-0 translate-middle-y me-2 password-toggle-icon"
+                                aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">Add Admin User</button>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<script>
+// Reusable password toggle function
+function initPasswordToggle(passwordInputId, toggleButton) {
+    const passwordInput = document.getElementById(passwordInputId);
+    if (!passwordInput || !toggleButton) return;
+    
+    const eyeIcon = toggleButton.querySelector('i');
+    
+    toggleButton.addEventListener('click', function() {
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            eyeIcon.className = 'bi bi-eye-slash';
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.className = 'bi bi-eye';
+        }
+    });
+    
+    // Keyboard accessibility
+    toggleButton.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleButton.click();
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize password toggle for admin settings
+    const passwordToggle = document.querySelector('#password')?.closest('.password-toggle-wrapper')?.querySelector('.password-toggle-icon');
+    if (passwordToggle) {
+        initPasswordToggle('password', passwordToggle);
+    }
+    
+    // Ensure Django form fields get proper padding
+    document.querySelectorAll('.password-toggle-wrapper .form-control').forEach(function(input) {
+        if (!input.classList.contains('pe-5')) {
+            input.classList.add('pe-5');
+        }
+    });
+});
+</script>
+{% endblock %}
